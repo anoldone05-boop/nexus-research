@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Universal Research Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #10101a;
+    --bg3: #16162a;
+    --border: rgba(120,120,200,0.15);
+    --border2: rgba(120,120,200,0.3);
+    --text: #e8e8f0;
+    --text2: #9090b0;
+    --text3: #5050708;
+    --accent: #7c6ff7;
+    --accent2: #a78bfa;
+    --accent3: #c4b5fd;
+    --gold: #f5c842;
+    --teal: #2dd4bf;
+    --coral: #f87171;
+    --green: #4ade80;
+    --pink: #f472b6;
+    --orange: #fb923c;
+    --cyan: #38bdf8;
+    --glow: 0 0 30px rgba(124,111,247,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── STARFIELD ── */
+  #stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(124,111,247,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(45,212,191,0.04) 0%, transparent 50%);
+  }
+
+  /* ── LAYOUT ── */
+  .shell {
+    position: relative; z-index: 1;
+    max-width: 1280px; margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 0; border-bottom: 0.5px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.85); backdrop-filter: blur(20px);
+    margin: 0 -2rem; padding-left: 2rem; padding-right: 2rem;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; letter-spacing: 0.08em;
+    background: linear-gradient(135deg, var(--accent3), var(--teal));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .logo span { font-style: italic; }
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a {
+    color: var(--text2); text-decoration: none; font-size: 0.875rem;
+    font-weight: 500; letter-spacing: 0.04em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-badge {
+    background: rgba(124,111,247,0.15); border: 0.5px solid var(--border2);
+    padding: 0.35rem 0.8rem; border-radius: 2rem; font-size: 0.75rem;
+    color: var(--accent3); letter-spacing: 0.06em; font-weight: 500;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center; padding: 5rem 0 3rem;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.2em; color: var(--accent2);
+    margin-bottom: 1.5rem; text-transform: uppercase;
+  }
+  .hero-eyebrow::before { content: '[ '; }
+  .hero-eyebrow::after { content: ' ]'; }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 700; line-height: 1.1;
+    margin-bottom: 1.25rem;
+    color: var(--text);
+  }
+  h1 em {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--accent2), var(--teal));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    font-size: 1.1rem; color: var(--text2); max-width: 560px;
+    margin: 0 auto 3rem; line-height: 1.7; font-weight: 300;
+  }
+
+  /* ── SEARCH BOX ── */
+  .search-wrap {
+    max-width: 760px; margin: 0 auto 1rem;
+    position: relative;
+  }
+  .search-outer {
+    display: flex; align-items: center;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    box-shadow: var(--glow);
+  }
+  .search-outer:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,111,247,0.15), var(--glow);
+  }
+  .search-icon {
+    padding: 0 1rem 0 1.25rem; color: var(--text2); font-size: 1.1rem;
+  }
+  #search-input {
+    flex: 1; background: none; border: none; outline: none;
+    font-family: 'DM Sans', sans-serif; font-size: 1.05rem;
+    color: var(--text); padding: 1.1rem 0;
+    caret-color: var(--accent2);
+  }
+  #search-input::placeholder { color: var(--text2); font-weight: 300; }
+  .search-btn {
+    background: linear-gradient(135deg, var(--accent), #5b52cc);
+    border: none; cursor: pointer; padding: 0.75rem 1.5rem;
+    color: #fff; font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 600; letter-spacing: 0.04em;
+    margin: 0.4rem; border-radius: 10px;
+    transition: opacity 0.2s, transform 0.15s;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .search-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .search-btn:active { transform: scale(0.97); }
+
+  /* ── DOMAIN FILTERS ── */
+  .domain-filters {
+    max-width: 760px; margin: 0 auto 3rem;
+    display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;
+  }
+  .domain-chip {
+    display: flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 0.9rem; border-radius: 100px;
+    border: 0.5px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    cursor: pointer; font-size: 0.8rem; font-weight: 500;
+    color: var(--text2); transition: all 0.2s;
+    user-select: none;
+  }
+  .domain-chip .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+  }
+  .domain-chip:hover, .domain-chip.active {
+    border-color: var(--border2);
+    background: rgba(255,255,255,0.07);
+    color: var(--text);
+  }
+  .domain-chip.active {
+    border-color: currentColor;
+  }
+  .chip-all.active { color: var(--accent2); border-color: var(--accent); }
+  [data-domain="science"].active { color: var(--cyan); }
+  [data-domain="history"].active { color: var(--gold); }
+  [data-domain="math"].active { color: var(--green); }
+  [data-domain="technology"].active { color: var(--teal); }
+  [data-domain="geography"].active { color: var(--coral); }
+  [data-domain="arts"].active { color: var(--pink); }
+  [data-domain="medicine"].active { color: var(--orange); }
+
+  /* ── FEATURED DOMAINS ── */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.18em; color: var(--text2);
+    text-transform: uppercase; margin-bottom: 1.5rem;
+  }
+  .domains-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem; margin-bottom: 4rem;
+  }
+  .domain-card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 14px; padding: 1.5rem;
+    cursor: pointer; transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .domain-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .domain-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+    background: var(--bg3);
+  }
+  .domain-card:hover::before { opacity: 1; }
+  .dc-science::before { background: linear-gradient(90deg, var(--cyan), var(--teal)); }
+  .dc-history::before { background: linear-gradient(90deg, var(--gold), #e08a20); }
+  .dc-math::before { background: linear-gradient(90deg, var(--green), #22c55e); }
+  .dc-tech::before { background: linear-gradient(90deg, var(--teal), var(--accent2)); }
+  .dc-geo::before { background: linear-gradient(90deg, var(--coral), #ef4444); }
+  .dc-arts::before { background: linear-gradient(90deg, var(--pink), #c026d3); }
+  .dc-medicine::before { background: linear-gradient(90deg, var(--orange), #ea580c); }
+  .dc-social::before { background: linear-gradient(90deg, #a78bfa, var(--accent)); }
+
+  .domain-card-icon {
+    font-size: 2rem; margin-bottom: 0.75rem;
+  }
+  .domain-card h3 {
+    font-size: 1rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--text);
+  }
+  .domain-card p {
+    font-size: 0.8rem; color: var(--text2); line-height: 1.5;
+  }
+  .domain-card .tag-count {
+    position: absolute; top: 1rem; right: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; color: var(--text2);
+  }
+
+  /* ── RESULTS PANEL ── */
+  #results-panel {
+    display: none; margin-bottom: 4rem;
+  }
+  .results-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem; border-bottom: 0.5px solid var(--border);
+  }
+  .results-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; color: var(--text2);
+  }
+  .results-meta strong { color: var(--accent2); }
+
+  .results-layout {
+    display: grid; grid-template-columns: 1fr 320px; gap: 2rem;
+  }
+  @media (max-width: 800px) {
+    .results-layout { grid-template-columns: 1fr; }
+  }
+
+  /* Main result */
+  .result-main {
+    background: var(--bg2); border: 0.5px solid var(--border2);
+    border-radius: 14px; overflow: hidden;
+  }
+  .result-main-header {
+    padding: 1.75rem 2rem; border-bottom: 0.5px solid var(--border);
+    background: var(--bg3);
+  }
+  .result-domain-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.3rem 0.75rem; border-radius: 100px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em;
+    margin-bottom: 0.75rem; text-transform: uppercase;
+  }
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; margin-bottom: 0.5rem; line-height: 1.3;
+  }
+  .result-subtitle { color: var(--text2); font-size: 0.9rem; line-height: 1.5; }
+
+  .result-body { padding: 2rem; }
+  .result-tabs {
+    display: flex; gap: 0; border-bottom: 0.5px solid var(--border); margin-bottom: 1.75rem;
+  }
+  .rtab {
+    padding: 0.6rem 1.25rem; font-size: 0.85rem; font-weight: 500;
+    color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all 0.2s; margin-bottom: -0.5px;
+  }
+  .rtab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .answer-text {
+    font-size: 0.95rem; line-height: 1.85; color: var(--text);
+  }
+  .answer-text p { margin-bottom: 1rem; }
+  .answer-text strong { color: var(--accent3); }
+  .answer-text em { font-style: italic; color: var(--teal); }
+
+  .key-facts {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .fact-item {
+    background: var(--bg3); border-radius: 10px; padding: 1rem;
+    border: 0.5px solid var(--border);
+  }
+  .fact-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.12em; color: var(--text2);
+    text-transform: uppercase; margin-bottom: 0.35rem;
+  }
+  .fact-value { font-size: 0.9rem; font-weight: 500; color: var(--text); }
+
+  /* Sidebar */
+  .result-sidebar { display: flex; flex-direction: column; gap: 1rem; }
+  .sidebar-card {
+    background: var(--bg2); border: 0.5px solid var(--border);
+    border-radius: 12px; padding: 1.25rem;
+  }
+  .sidebar-card h4 {
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--text2); text-transform: uppercase; margin-bottom: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .related-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.6rem 0; border-bottom: 0.5px solid var(--border);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .related-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .related-item:hover .related-title { color: var(--accent2); }
+  .related-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    color: var(--text2); min-width: 1.5rem;
+  }
+  .related-title { font-size: 0.85rem; color: var(--text); transition: color 0.2s; }
+
+  .timeline { list-style: none; position: relative; padding-left: 1.25rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 1px; background: var(--border2);
+  }
+  .timeline li {
+    position: relative; padding: 0 0 1rem 1rem; font-size: 0.85rem;
+  }
+  .timeline li::before {
+    content: ''; position: absolute; left: -4px; top: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--bg2);
+  }
+  .tl-year { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--accent2); }
+  .tl-event { color: var(--text); margin-top: 0.15rem; line-height: 1.4; }
+
+  /* ── LOADING ── */
+  .loading-state {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 4rem 0; gap: 1rem;
+  }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    color: var(--text2); letter-spacing: 0.1em;
+  }
+
+  /* ── TRENDING ── */
+  .trending-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem; margin-bottom: 4rem;
+  }
+  .trend-card {
+    background: var(--bg2); border: 0.5px solid var(--border);
+    border-radius: 12px; padding: 1.25rem;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+  .trend-card:hover { border-color: var(--border2); background: var(--bg3); transform: translateY(-1px); }
+  .trend-num {
+    font-family: 'Playfair Display', serif; font-size: 2rem;
+    color: var(--border2); line-height: 1; min-width: 2rem;
+    font-style: italic;
+  }
+  .trend-content h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .trend-content p { font-size: 0.78rem; color: var(--text2); line-height: 1.4; }
+  .trend-domain {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; margin-top: 0.5rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 2rem 0; margin-top: 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  footer p { font-size: 0.8rem; color: var(--text2); }
+  .footer-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    color: var(--accent2); letter-spacing: 0.1em;
+    background: rgba(124,111,247,0.1); padding: 0.35rem 0.75rem;
+    border-radius: 100px; border: 0.5px solid rgba(124,111,247,0.2);
+  }
+
+  /* ── UTILS ── */
+  .fade-in { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .error-state {
+    text-align: center; padding: 3rem;
+    color: var(--text2); font-size: 0.9rem;
+  }
+  .error-state strong { color: var(--coral); display: block; margin-bottom: 0.5rem; font-size: 1rem; }
+
+  /* Streaming cursor */
+  .streaming::after {
+    content: '▋'; animation: blink 0.7s step-end infinite;
+    color: var(--accent2);
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .copy-btn {
+    background: none; border: 0.5px solid var(--border);
+    border-radius: 6px; padding: 0.3rem 0.7rem;
+    font-size: 0.75rem; color: var(--text2); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .copy-btn:hover { border-color: var(--border2); color: var(--text); }
+
+  .formula-block {
+    background: var(--bg3); border: 0.5px solid var(--border);
+    border-radius: 8px; padding: 1rem 1.25rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;
+    color: var(--accent3); margin: 1rem 0; overflow-x: auto;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars" style="position:fixed;top:0;left:0;pointer-events:none;z-index:0"></canvas>
+
+<div class="shell">
+  <nav>
+    <div class="logo">NEX<span>US</span></div>
+    <div class="nav-links">
+      <a href="#">Explore</a>
+      <a href="#">Collections</a>
+      <a href="#">About</a>
+      <span class="nav-badge">AI-Powered</span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">Universal Research Engine · v2.0</div>
+    <h1>Research <em>everything.</em><br>Understand anything.</h1>
+    <p class="hero-sub">One platform spanning all domains of human knowledge — science, history, mathematics, geography, arts, and beyond.</p>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+      <div class="search-outer">
+        <div class="search-icon">⌕</div>
+        <input type="text" id="search-input"
+          placeholder="Ask anything — e.g. 'How does quantum entanglement work?'"
+          autocomplete="off" />
+        <button class="search-btn" onclick="doSearch()">
+          <span>Research</span>
+          <span style="opacity:0.7">↵</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- DOMAIN FILTERS -->
+    <div class="domain-filters">
+      <div class="domain-chip chip-all active" data-domain="all" onclick="setDomain(this)">
+        <span class="dot" style="background:var(--accent2)"></span> All Domains
+      </div>
+      <div class="domain-chip" data-domain="science" onclick="setDomain(this)">
+        <span class="dot" style="background:var(--cyan)"></span> Science
+      </div>
+      <div class="domain-chip" data-domain="history" onclick="setDomain(this)">
+        <span class="dot" style="background:var(--gold)"></span> History
+      </div>
+      <div class="domain-chip" data-domain="math" onclick="setDomain(this)">
+        <span class="dot" style="background:var(--green)"></span> Mathematics
+      </div>
+      <div class="domain-chip" data-domain="technology" onclick="setDomain(this)">
+        <span class="dot" style="background:var(--teal)"></span> Technology
+      </div>
+      <div class="domain-chip" data-domain="geography" onclick="setDomain(this)">
+        <span class="dot" style="background:var(--coral)"></span> Geography
+      </div>
+      <div class="domain-chip" data-domain="arts" onclick="setDomain(this)">
+        <span class="dot" style="background:var(--pink)"></span> Arts & Literature
+      </div>
+      <div class="domain-chip" data-domain="medicine" onclick="setDomain(this)">
+        <span class="dot" style="background:var(--orange)"></span> Medicine
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS (shown after search) -->
+  <section id="results-panel">
+    <div id="results-inner"></div>
+  </section>
+
+  <!-- DOMAIN CARDS -->
+  <section id="home-content">
+    <div class="section-label">Browse by discipline</div>
+    <div class="domains-grid">
+      <div class="domain-card dc-science" onclick="quickSearch('How does quantum mechanics work?')">
+        <div class="tag-count">Physics · Chemistry · Biology</div>
+        <div class="domain-card-icon">⚛</div>
+        <h3>Science</h3>
+        <p>Physics, chemistry, biology, astronomy, earth sciences, and more</p>
+      </div>
+      <div class="domain-card dc-history" onclick="quickSearch('What caused the fall of the Roman Empire?')">
+        <div class="tag-count">Ancient · Modern · World</div>
+        <div class="domain-card-icon">🏛</div>
+        <h3>History</h3>
+        <p>Civilizations, wars, revolutions, empires, and the story of humanity</p>
+      </div>
+      <div class="domain-card dc-math" onclick="quickSearch('Explain the Riemann Hypothesis')">
+        <div class="tag-count">Pure · Applied · Stats</div>
+        <div class="domain-card-icon">∑</div>
+        <h3>Mathematics</h3>
+        <p>Algebra, calculus, number theory, topology, statistics, and logic</p>
+      </div>
+      <div class="domain-card dc-tech" onclick="quickSearch('How does machine learning work?')">
+        <div class="tag-count">CS · Engineering · AI</div>
+        <div class="domain-card-icon">⟨/⟩</div>
+        <h3>Technology</h3>
+        <p>Computing, AI, engineering, electronics, and emerging technologies</p>
+      </div>
+      <div class="domain-card dc-geo" onclick="quickSearch('What are tectonic plates and how do they move?')">
+        <div class="tag-count">Physical · Human · Climate</div>
+        <div class="domain-card-icon">🌍</div>
+        <h3>Geography</h3>
+        <p>Landforms, climate, ecosystems, populations, and geopolitics</p>
+      </div>
+      <div class="domain-card dc-arts" onclick="quickSearch('What is the significance of Shakespeare in literature?')">
+        <div class="tag-count">Visual · Literary · Music</div>
+        <div class="domain-card-icon">✦</div>
+        <h3>Arts & Literature</h3>
+        <p>Fine arts, music, philosophy, literature, linguistics, and culture</p>
+      </div>
+      <div class="domain-card dc-medicine" onclick="quickSearch('How does the human immune system work?')">
+        <div class="tag-count">Anatomy · Clinical · Research</div>
+        <div class="domain-card-icon">⚕</div>
+        <h3>Medicine & Health</h3>
+        <p>Anatomy, physiology, diseases, treatments, and medical research</p>
+      </div>
+      <div class="domain-card dc-social" onclick="quickSearch('What is the relationship between economics and political power?')">
+        <div class="tag-count">Econ · Psych · Sociology</div>
+        <div class="domain-card-icon">◈</div>
+        <h3>Social Sciences</h3>
+        <p>Economics, psychology, sociology, anthropology, and political science</p>
+      </div>
+    </div>
+
+    <!-- TRENDING -->
+    <div class="section-label">Trending research topics</div>
+    <div class="trending-grid">
+      <div class="trend-card" onclick="quickSearch('What is CRISPR gene editing?')">
+        <div class="trend-num">01</div>
+        <div class="trend-content">
+          <h4>CRISPR Gene Editing</h4>
+          <p>Revolutionary DNA-editing technology reshaping medicine</p>
+          <div class="trend-domain" style="color:var(--cyan)">Science · Biology</div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="quickSearch('Explain the Black Death and its impact on Europe')">
+        <div class="trend-num">02</div>
+        <div class="trend-content">
+          <h4>The Black Death</h4>
+          <p>Medieval plague that transformed European civilization</p>
+          <div class="trend-domain" style="color:var(--gold)">History · Medieval</div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="quickSearch('What is Fermat Last Theorem?')">
+        <div class="trend-num">03</div>
+        <div class="trend-content">
+          <h4>Fermat's Last Theorem</h4>
+          <p>358-year mathematical mystery finally solved</p>
+          <div class="trend-domain" style="color:var(--green)">Mathematics · Number Theory</div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="quickSearch('How does black hole form?')">
+        <div class="trend-num">04</div>
+        <div class="trend-content">
+          <h4>Black Hole Formation</h4>
+          <p>Stellar collapse and the birth of spacetime singularities</p>
+          <div class="trend-domain" style="color:var(--cyan)">Science · Astrophysics</div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="quickSearch('What caused World War 1?')">
+        <div class="trend-num">05</div>
+        <div class="trend-content">
+          <h4>Origins of World War I</h4>
+          <p>The web of alliances and events behind the Great War</p>
+          <div class="trend-domain" style="color:var(--gold)">History · Modern</div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="quickSearch('How does the internet work?')">
+        <div class="trend-num">06</div>
+        <div class="trend-content">
+          <h4>How the Internet Works</h4>
+          <p>Protocols, packets, and the global network architecture</p>
+          <div class="trend-domain" style="color:var(--teal)">Technology · Networking</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>NEXUS Research Engine · Powered by Claude AI · All knowledge domains</p>
+    <span class="footer-badge">claude-sonnet-4-20250514</span>
+  </footer>
+</div>
+
+<script>
+// ── STARFIELD ──
+(function() {
+  const c = document.getElementById('stars');
+  const ctx = c.getContext('2d');
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  const stars = Array.from({length: 120}, () => ({
+    x: Math.random(), y: Math.random(),
+    r: Math.random() * 1.2 + 0.2,
+    a: Math.random() * 0.6 + 0.1,
+    speed: Math.random() * 0.0002 + 0.00005
+  }));
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    stars.forEach(s => {
+      s.a += Math.sin(Date.now() * s.speed) * 0.003;
+      ctx.beginPath();
+      ctx.arc(s.x * c.width, s.y * c.height, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(180,170,255,${Math.max(0.05, Math.min(0.6, s.a))})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── STATE ──
+let activeDomain = 'all';
+let isSearching = false;
+
+// ── DOMAIN FILTER ──
+function setDomain(el) {
+  document.querySelectorAll('.domain-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  activeDomain = el.dataset.domain;
+}
+
+// ── QUICK SEARCH ──
+function quickSearch(query) {
+  document.getElementById('search-input').value = query;
+  doSearch();
+}
+
+// ── SEARCH ──
+async function doSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q || isSearching) return;
+  isSearching = true;
+
+  // Hide home, show results
+  document.getElementById('home-content').style.display = 'none';
+  const panel = document.getElementById('results-panel');
+  panel.style.display = 'block';
+  const inner = document.getElementById('results-inner');
+  inner.innerHTML = `
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <div class="loading-text">Searching across all knowledge domains...</div>
+    </div>
+  `;
+
+  // Scroll to results
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const domainCtx = activeDomain !== 'all' ? ` Focus specifically on the ${activeDomain} domain.` : '';
+
+  const systemPrompt = `You are NEXUS, an expert universal research engine covering all domains of human knowledge including science, history, mathematics, technology, geography, arts & literature, medicine, social sciences, and more.
+
+When given a research query, respond with a detailed JSON object (and ONLY the JSON, no markdown fences) in this exact format:
+{
+  "domain": "Science|History|Mathematics|Technology|Geography|Arts|Medicine|Social Sciences",
+  "domainColor": "#38bdf8",
+  "title": "Main topic title",
+  "subtitle": "Brief description of what this covers",
+  "overview": "A comprehensive 3-4 paragraph explanation covering the topic thoroughly with key concepts, mechanisms, significance, and context. Use <strong> for key terms and <em> for emphasis.",
+  "keyFacts": [
+    {"label": "Category", "value": "Value"},
+    {"label": "Category", "value": "Value"},
+    {"label": "Category", "value": "Value"},
+    {"label": "Category", "value": "Value"}
+  ],
+  "deepDive": "A more technical 2-3 paragraph analysis with formulas if math/science, historical analysis if history, etc.",
+  "formula": "Optional formula or key equation (leave empty string if not applicable)",
+  "timeline": [
+    {"year": "Year/Date", "event": "What happened"},
+    {"year": "Year/Date", "event": "What happened"},
+    {"year": "Year/Date", "event": "What happened"}
+  ],
+  "relatedTopics": [
+    {"title": "Related Topic 1", "query": "search query for this"},
+    {"title": "Related Topic 2", "query": "search query for this"},
+    {"title": "Related Topic 3", "query": "search query for this"},
+    {"title": "Related Topic 4", "query": "search query for this"},
+    {"title": "Related Topic 5", "query": "search query for this"}
+  ],
+  "didYouKnow": "An interesting, surprising fact about this topic"
+}
+
+Domain colors: Science=#38bdf8, History=#f5c842, Mathematics=#4ade80, Technology=#2dd4bf, Geography=#f87171, Arts=#f472b6, Medicine=#fb923c, Social Sciences=#a78bfa
+
+Be thorough, accurate, and intellectually engaging.${domainCtx}`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: `Research query: ${q}` }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.map(b => b.text || '').join('') || '';
+    let result;
+    try {
+      const clean = text.replace(/```json|```/g, '').trim();
+      result = JSON.parse(clean);
+    } catch {
+      throw new Error('Could not parse research response');
+    }
+
+    renderResults(q, result);
+  } catch (err) {
+    inner.innerHTML = `
+      <div class="error-state">
+        <strong>Research unavailable</strong>
+        Could not complete your research request. Please try again.
+        <br><br><button onclick="showHome()" style="margin-top:1rem;padding:0.5rem 1.25rem;background:none;border:0.5px solid rgba(120,120,200,0.3);color:#9090b0;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif">← Back to Home</button>
+      </div>
+    `;
+  }
+  isSearching = false;
+}
+
+// ── RENDER RESULTS ──
+function renderResults(query, r) {
+  const inner = document.getElementById('results-inner');
+  const tlHTML = (r.timeline || []).map(t => `
+    <li>
+      <div class="tl-year">${t.year}</div>
+      <div class="tl-event">${t.event}</div>
+    </li>
+  `).join('');
+
+  const relHTML = (r.relatedTopics || []).map((t, i) => `
+    <div class="related-item" onclick="quickSearch('${t.query.replace(/'/g,"\\'")}')">
+      <span class="related-num">0${i+1}</span>
+      <span class="related-title">${t.title}</span>
+    </div>
+  `).join('');
+
+  const factsHTML = (r.keyFacts || []).map(f => `
+    <div class="fact-item">
+      <div class="fact-label">${f.label}</div>
+      <div class="fact-value">${f.value}</div>
+    </div>
+  `).join('');
+
+  const formulaHTML = r.formula ? `<div class="formula-block">${r.formula}</div>` : '';
+
+  inner.innerHTML = `
+    <div class="results-header fade-in">
+      <div class="results-meta">
+        Results for <strong>"${query}"</strong> · ${r.domain}
+      </div>
+      <div style="display:flex;gap:0.75rem;align-items:center">
+        <button class="copy-btn" onclick="copyResult()">Copy</button>
+        <button class="copy-btn" onclick="showHome()">← New Search</button>
+      </div>
+    </div>
+
+    <div class="results-layout fade-in">
+      <div>
+        <div class="result-main">
+          <div class="result-main-header">
+            <div class="result-domain-badge" style="background:${r.domainColor}22;color:${r.domainColor};border:0.5px solid ${r.domainColor}44">
+              <span style="width:6px;height:6px;border-radius:50%;background:${r.domainColor};display:inline-block"></span>
+              ${r.domain}
+            </div>
+            <h2 class="result-title">${r.title}</h2>
+            <p class="result-subtitle">${r.subtitle}</p>
+          </div>
+          <div class="result-body">
+            <div class="result-tabs">
+              <div class="rtab active" onclick="switchTab(this,'overview')">Overview</div>
+              <div class="rtab" onclick="switchTab(this,'deep')">Deep Dive</div>
+              <div class="rtab" onclick="switchTab(this,'facts')">Key Facts</div>
+            </div>
+
+            <div class="tab-content active" id="tab-overview">
+              <div class="answer-text">${r.overview}</div>
+              ${r.didYouKnow ? `
+                <div style="margin-top:1.5rem;padding:1rem 1.25rem;background:rgba(124,111,247,0.08);border:0.5px solid rgba(124,111,247,0.2);border-radius:10px">
+                  <div style="font-size:0.7rem;letter-spacing:0.12em;color:var(--accent2);font-family:'JetBrains Mono',monospace;margin-bottom:0.5rem">DID YOU KNOW</div>
+                  <div style="font-size:0.9rem;color:var(--text);line-height:1.6">${r.didYouKnow}</div>
+                </div>` : ''}
+            </div>
+
+            <div class="tab-content" id="tab-deep">
+              <div class="answer-text">${r.deepDive}</div>
+              ${formulaHTML}
+            </div>
+
+            <div class="tab-content" id="tab-facts">
+              <div class="key-facts">${factsHTML}</div>
+              ${r.timeline?.length ? `
+                <div style="margin-top:1.5rem">
+                  <div style="font-size:0.75rem;letter-spacing:0.1em;color:var(--text2);font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:1rem">Timeline</div>
+                  <ul class="timeline">${tlHTML}</ul>
+                </div>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-sidebar">
+        <div class="sidebar-card">
+          <h4>Related Topics</h4>
+          ${relHTML}
+        </div>
+        <div class="sidebar-card" style="background:rgba(124,111,247,0.05);border-color:rgba(124,111,247,0.15)">
+          <h4>Domain</h4>
+          <div style="display:flex;align-items:center;gap:0.75rem">
+            <div style="width:36px;height:36px;border-radius:8px;background:${r.domainColor}22;display:flex;align-items:center;justify-content:center;font-size:1.2rem">
+              ${{Science:'⚛',History:'🏛',Mathematics:'∑',Technology:'⟨/⟩',Geography:'🌍','Arts':'✦','Arts & Literature':'✦',Medicine:'⚕','Social Sciences':'◈'}[r.domain]||'◈'}
+            </div>
+            <div>
+              <div style="font-size:0.9rem;font-weight:600;color:${r.domainColor}">${r.domain}</div>
+              <div style="font-size:0.75rem;color:var(--text2)">Active domain</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ── TAB SWITCH ──
+function switchTab(el, tabId) {
+  document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + tabId).classList.add('active');
+}
+
+// ── SHOW HOME ──
+function showHome() {
+  document.getElementById('home-content').style.display = 'block';
+  document.getElementById('results-panel').style.display = 'none';
+  document.getElementById('search-input').value = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── COPY ──
+function copyResult() {
+  const text = document.getElementById('tab-overview')?.innerText || '';
+  navigator.clipboard.writeText(text).catch(() => {});
+}
+
+// ── ENTER KEY ──
+document.getElementById('search-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+</script>
+</body>
+</html>
